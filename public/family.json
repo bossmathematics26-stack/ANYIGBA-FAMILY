@@ -1,0 +1,354 @@
+{
+  "meta": {
+    "title": "The Bennett & Okonkwo Family",
+    "description": "Five generations, three countries, one family. This is sample data — edit or replace it with your own."
+  },
+  "people": [
+    {
+      "id": "p19",
+      "name": "Joseph Okonkwo",
+      "gender": "male",
+      "birth": "1905-03-14",
+      "death": "1978-11-02",
+      "birthPlace": "Enugu, Nigeria",
+      "deathPlace": "Bristol, England",
+      "occupation": "Railway engineer",
+      "photo": "",
+      "wedding": "1930-08-22",
+      "parents": [],
+      "spouses": ["p20"],
+      "bio": "Built his career with the railways and moved the family to Bristol in 1957. Known for his workshop, his palm-wine stories and never missing a Sunday service.",
+      "events": [
+        { "date": "1957-04-02", "label": "Moved the family to Bristol, England" },
+        { "date": "1970-06-11", "label": "Retired after 40 years on the railways" }
+      ]
+    },
+    {
+      "id": "p20",
+      "name": "Beatrice Okonkwo",
+      "gender": "female",
+      "birth": "1908-07-09",
+      "death": "1985-02-19",
+      "birthPlace": "Owerri, Nigeria",
+      "deathPlace": "Bristol, England",
+      "occupation": "Primary school teacher",
+      "photo": "",
+      "wedding": "1930-08-22",
+      "parents": [],
+      "spouses": ["p19"],
+      "bio": "Taught for thirty-five years and kept every report card she ever wrote. Her kitchen was the family's meeting place.",
+      "events": [
+        { "date": "1931-05-20", "label": "Began teaching at Owerri Mission School" }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "Grace Bennett",
+      "gender": "female",
+      "birth": "1935-01-27",
+      "death": "2018-09-04",
+      "birthPlace": "Enugu, Nigeria",
+      "deathPlace": "Bristol, England",
+      "occupation": "Nurse",
+      "photo": "",
+      "wedding": "1956-12-01",
+      "parents": ["p19", "p20"],
+      "spouses": ["p1"],
+      "bio": "Trained at Bristol General and worked there for thirty-three years. Collected recipes from every country her children travelled to.",
+      "events": [
+        { "date": "1962-03-15", "label": "Joined Bristol General Hospital" },
+        { "date": "1995-06-30", "label": "Retired after 33 years of nursing" }
+      ]
+    },
+    {
+      "id": "p21",
+      "name": "Esther Okonkwo",
+      "gender": "female",
+      "birth": "1938-11-30",
+      "death": "2020-04-12",
+      "birthPlace": "Enugu, Nigeria",
+      "deathPlace": "Lagos, Nigeria",
+      "occupation": "Tailor",
+      "photo": "",
+      "parents": ["p19", "p20"],
+      "spouses": [],
+      "bio": "Stayed in Nigeria and ran a tailoring shop on Aguiyi Ironsi Street for over fifty years. Made most of the family's wedding outfits.",
+      "events": [
+        { "date": "1965-01-08", "label": "Opened her own tailoring shop in Lagos" }
+      ]
+    },
+    {
+      "id": "p1",
+      "name": "Samuel Bennett",
+      "gender": "male",
+      "birth": "1932-06-18",
+      "death": "2011-03-22",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "Bristol, England",
+      "occupation": "Carpenter",
+      "photo": "",
+      "wedding": "1956-12-01",
+      "parents": [],
+      "spouses": ["p2"],
+      "bio": "A joiner by trade who built the family's dining table in 1963 — it is still in use. Met Grace at a church social in 1955.",
+      "events": [
+        { "date": "1970-01-01", "label": "Opened Bennett & Sons joinery on Redcliffe Way" }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "David Bennett",
+      "gender": "male",
+      "birth": "1958-09-12",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "Architect",
+      "photo": "",
+      "wedding": "1982-05-15",
+      "parents": ["p1", "p2"],
+      "spouses": ["p4"],
+      "bio": "The eldest of four. Studied at UCL, then came home to design libraries and community centres across the South West.",
+      "events": [
+        { "date": "1981-09-01", "label": "Studied architecture at UCL" },
+        { "date": "1987-04-06", "label": "Became a partner at Harland & Price" }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "Linda Bennett",
+      "gender": "female",
+      "birth": "1960-04-03",
+      "death": "",
+      "birthPlace": "Bath, England",
+      "deathPlace": "",
+      "occupation": "Librarian",
+      "photo": "",
+      "wedding": "1982-05-15",
+      "parents": [],
+      "spouses": ["p3"],
+      "bio": "Ran the central library's children's section for two decades. The family's unofficial archivist — every birthday card she has ever received is in a box in the loft.",
+      "events": [
+        { "date": "1999-09-01", "label": "Became head of children's services" }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "Ruth Carter",
+      "gender": "female",
+      "birth": "1961-02-26",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "Doctor",
+      "photo": "",
+      "wedding": "1985-09-07",
+      "parents": ["p1", "p2"],
+      "spouses": ["p6"],
+      "bio": "The second child, and the one who always had a plaster in her pocket. Paediatrician in Cardiff since 1986.",
+      "events": [
+        { "date": "1986-08-01", "label": "Qualified as a paediatrician" }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "Michael Carter",
+      "gender": "male",
+      "birth": "1959-12-08",
+      "death": "",
+      "birthPlace": "Cardiff, Wales",
+      "deathPlace": "",
+      "occupation": "Electrician",
+      "photo": "",
+      "wedding": "1985-09-07",
+      "parents": [],
+      "spouses": ["p5"],
+      "bio": "Met Ruth at a hospital fundraiser and never left Cardiff. Still fixes the family's wiring over Christmas.",
+      "events": []
+    },
+    {
+      "id": "p7",
+      "name": "Emma Whitfield",
+      "gender": "female",
+      "birth": "1985-07-19",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "Professor of marine biology",
+      "photo": "",
+      "wedding": "2011-06-18",
+      "parents": ["p3", "p4"],
+      "spouses": ["p16"],
+      "bio": "Studies coral reefs and spends four months a year at sea. Video-calls every Sunday without fail.",
+      "events": [
+        { "date": "2010-07-15", "label": "Completed her PhD at Plymouth" },
+        { "date": "2016-02-11", "label": "Awarded a research chair" }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "Oliver Bennett",
+      "gender": "male",
+      "birth": "1988-11-05",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "Software engineer",
+      "photo": "",
+      "wedding": "2015-04-04",
+      "parents": ["p3", "p4"],
+      "spouses": ["p12"],
+      "bio": "The one who taught the whole family to video-call. Lives in London but returns for every birthday.",
+      "events": [
+        { "date": "2013-05-04", "label": "Moved to London" }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "Aisha Hale",
+      "gender": "female",
+      "birth": "1989-03-21",
+      "death": "",
+      "birthPlace": "Cardiff, Wales",
+      "deathPlace": "",
+      "occupation": "Journalist",
+      "photo": "",
+      "wedding": "2016-10-01",
+      "parents": ["p5", "p6"],
+      "spouses": ["p14"],
+      "bio": "Reports on culture for BBC Wales. Inherited Grace's recipe notebooks and is slowly cooking her way through them.",
+      "events": [
+        { "date": "2011-09-01", "label": "First job at BBC Wales" }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "Daniel Carter",
+      "gender": "male",
+      "birth": "1992-08-14",
+      "death": "",
+      "birthPlace": "Cardiff, Wales",
+      "deathPlace": "",
+      "occupation": "Chef",
+      "photo": "",
+      "parents": ["p5", "p6"],
+      "spouses": [],
+      "bio": "Runs the pass at a small restaurant in Pontcanna. Responsible for the Christmas dinner every year.",
+      "events": [
+        { "date": "2017-03-02", "label": "Opened his first kitchen as head chef" }
+      ]
+    },
+    {
+      "id": "p16",
+      "name": "James Whitfield",
+      "gender": "male",
+      "birth": "1984-05-02",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "Teacher",
+      "photo": "",
+      "wedding": "2011-06-18",
+      "parents": [],
+      "spouses": ["p7"],
+      "bio": "Teaches history and coaches the under-13s. Built the treehouse in Emma's parents' garden over one very long summer.",
+      "events": []
+    },
+    {
+      "id": "p12",
+      "name": "Sofia Bennett",
+      "gender": "female",
+      "birth": "1990-06-30",
+      "death": "",
+      "birthPlace": "Milan, Italy",
+      "deathPlace": "",
+      "occupation": "Textile designer",
+      "photo": "",
+      "wedding": "2015-04-04",
+      "parents": [],
+      "spouses": ["p8"],
+      "bio": "Moved to London in 2012. Brings panettone at Christmas and has adopted the family's love of a long lunch.",
+      "events": [
+        { "date": "2012-09-10", "label": "Moved from Milan to London" }
+      ]
+    },
+    {
+      "id": "p14",
+      "name": "Marcus Hale",
+      "gender": "male",
+      "birth": "1987-01-16",
+      "death": "",
+      "birthPlace": "Manchester, England",
+      "deathPlace": "",
+      "occupation": "Paramedic",
+      "photo": "",
+      "wedding": "2016-10-01",
+      "parents": [],
+      "spouses": ["p9"],
+      "bio": "Met Aisha covering a story in Cardiff and stayed. Fastest at assembling flat-pack, slowest at getting ready.",
+      "events": []
+    },
+    {
+      "id": "p17",
+      "name": "Chloe Whitfield",
+      "gender": "female",
+      "birth": "2012-05-25",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "",
+      "photo": "",
+      "parents": ["p7", "p16"],
+      "spouses": [],
+      "bio": "",
+      "events": [
+        { "date": "2023-09-04", "label": "Started secondary school" }
+      ]
+    },
+    {
+      "id": "p18",
+      "name": "Ethan Whitfield",
+      "gender": "male",
+      "birth": "2015-10-02",
+      "death": "",
+      "birthPlace": "Bristol, England",
+      "deathPlace": "",
+      "occupation": "",
+      "photo": "",
+      "parents": ["p7", "p16"],
+      "spouses": [],
+      "bio": "",
+      "events": []
+    },
+    {
+      "id": "p13",
+      "name": "Noah Bennett",
+      "gender": "male",
+      "birth": "2016-12-19",
+      "death": "",
+      "birthPlace": "London, England",
+      "deathPlace": "",
+      "occupation": "",
+      "photo": "",
+      "parents": ["p8", "p12"],
+      "spouses": [],
+      "bio": "",
+      "events": []
+    },
+    {
+      "id": "p15",
+      "name": "Zara Hale",
+      "gender": "female",
+      "birth": "2018-07-08",
+      "death": "",
+      "birthPlace": "Cardiff, Wales",
+      "deathPlace": "",
+      "occupation": "",
+      "photo": "",
+      "parents": ["p9", "p14"],
+      "spouses": [],
+      "bio": "",
+      "events": []
+    }
+  ]
+}

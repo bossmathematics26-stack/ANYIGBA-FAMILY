@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Tree</title>
+<meta name="description" content="An interactive family tree — browse generations, read profiles, follow the timeline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ header -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/>
+        <path d="M12 7.4v4.2M12 11.6H5v5M12 11.6h7v5"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <h1 id="treeTitle">Family Tree</h1>
+      <p id="statLine">&nbsp;</p>
+    </span>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab is-active" role="tab" aria-selected="true" data-view="tree">Tree</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="timeline">Timeline</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="people">People</button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btnShare" title="Share with family">Share</button>
+    <button class="btn btn-primary" id="btnAdd"><span class="plus">＋</span> Add person</button>
+    <div class="menu-wrap">
+      <button class="btn btn-ghost btn-icon" id="btnMenu" aria-haspopup="true" aria-expanded="false" title="More">⋯</button>
+      <div class="menu" id="menu" hidden>
+        <button class="menu-item" data-act="rename">Rename tree</button>
+        <button class="menu-item" data-act="export">Export JSON</button>
+        <button class="menu-item" data-act="import">Import JSON</button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="expand">Expand all</button>
+        <button class="menu-item" data-act="collapse">Collapse to 2 generations</button>
+        <div class="menu-sep"></div>
+        <button class="menu-item menu-danger" data-act="reset" id="menuReset" hidden>Discard my local changes</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════ mode banner -->
+<div class="banner" id="modeBanner" hidden>
+  <span id="modeBannerText"></span>
+  <button class="btn btn-mini" id="bannerAction" hidden></button>
+  <button class="btn btn-mini btn-plain" id="bannerClose" aria-label="Dismiss">✕</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ toolbar -->
+<div class="toolbar">
+  <div class="field search-field">
+    <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search names, places, jobs, stories…" autocomplete="off" aria-label="Search family">
+    <button class="clear-btn" id="clearSearch" hidden aria-label="Clear search">✕</button>
+  </div>
+
+  <select id="genFilter" class="select" aria-label="Filter by generation">
+    <option value="all">All generations</option>
+  </select>
+
+  <select id="surnameFilter" class="select" aria-label="Filter by surname">
+    <option value="all">All surnames</option>
+  </select>
+
+  <span class="match-chip" id="matchChip" hidden></span>
+
+  <div class="toolbar-spacer"></div>
+
+  <div class="zoom-group" id="zoomGroup">
+    <button class="btn btn-ghost btn-icon" id="zoomOut" title="Zoom out">−</button>
+    <span class="zoom-label" id="zoomLabel">100%</span>
+    <button class="btn btn-ghost btn-icon" id="zoomIn" title="Zoom in">＋</button>
+    <button class="btn btn-ghost" id="zoomFit" title="Fit the whole tree">Fit</button>
+  </div>
+</div>
+
+<main>
+  <!-- ═══════════════════════════════════ tree view -->
+  <section id="view-tree" class="view">
+    <div class="tree-scroll" id="treeScroll">
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas" id="canvas">
+          <svg class="links" id="links" aria-hidden="true"></svg>
+          <div class="nodes" id="nodes"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tree-hint" id="treeHint">Drag to pan · click a card for their profile · double-click to edit</div>
+  </section>
+
+  <!-- ═══════════════════════════════════ timeline view -->
+  <section id="view-timeline" class="view" hidden>
+    <div class="page" id="timeline"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════ people view -->
+  <section id="view-people" class="view" hidden>
+    <div class="page" id="people"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════ empty state -->
+  <section id="view-empty" class="view" hidden>
+    <div class="empty">
+      <div class="empty-art">🌳</div>
+      <h2>Plant the first branch</h2>
+      <p>Your tree is empty. Add the earliest family member you know — their parents, grandparents and everyone who follows can be added later.</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" id="emptyAdd">Add the first person</button>
+        <button class="btn btn-ghost" id="emptySample">Restore the sample family</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════════════════════════════════════════ profile -->
+<div class="modal" id="profileModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card profile-card" role="dialog" aria-modal="true" aria-label="Person profile">
+    <button class="icon-btn modal-x" data-close aria-label="Close">✕</button>
+    <div id="profileBody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ add / edit -->
+<div class="modal" id="formModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card form-card" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <header class="form-head">
+      <h2 id="formTitle">Add person</h2>
+      <button class="icon-btn" data-close aria-label="Close">✕</button>
+    </header>
+
+    <form id="personForm" novalidate>
+      <div class="form-body">
+        <div class="grid-2">
+          <label class="field-block">
+            <span>Name <em>*</em></span>
+            <input name="name" type="text" placeholder="e.g. Rose Bennett" required maxlength="120">
+            <small class="err" data-for="name"></small>
+          </label>
+
+          <label class="field-block">
+            <span>Gender</span>
+            <select name="gender">
+              <option value="">Not specified</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-3">
+          <label class="field-block"><span>Born</span><input name="birth" type="text" placeholder="1985-07-19 or 1985" maxlength="40"></label>
+          <label class="field-block"><span>Died</span><input name="death" type="text" placeholder="Leave blank if living" maxlength="40"></label>
+          <label class="field-block"><span>Wedding date</span><input name="wedding" type="text" placeholder="2011-06-18" maxlength="40"></label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field-block"><span>Place of birth</span><input name="birthPlace" type="text" placeholder="City, country" maxlength="400"></label>
+          <label class="field-block"><span>Place of death</span><input name="deathPlace" type="text" placeholder="City, country" maxlength="400"></label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field-block"><span>Occupation</span><input name="occupation" type="text" placeholder="What they did" maxlength="400"></label>
+          <label class="field-block"><span>Photo URL</span><input name="photo" type="url" placeholder="https://… (optional)" maxlength="400"></label>
+        </div>
+
+        <label class="field-block">
+          <span>Story</span>
+          <textarea name="bio" rows="3" placeholder="A few lines about them — the memories worth keeping." maxlength="5000"></textarea>
+        </label>
+
+        <div class="grid-2">
+          <fieldset class="field-block pick-block">
+            <legend>Parents</legend>
+            <div class="picklist" id="pickParents"></div>
+          </fieldset>
+          <fieldset class="field-block pick-block">
+            <legend>Partner / spouse</legend>
+            <div class="picklist" id="pickSpouses"></div>
+          </fieldset>
+        </div>
+
+        <fieldset class="field-block">
+          <legend>Milestones</legend>
+          <div id="eventRows" class="event-rows"></div>
+          <button type="button" class="btn btn-ghost btn-mini" id="addEvent">＋ Add milestone</button>
+        </fieldset>
+      </div>
+
+      <footer class="form-foot">
+        <button type="button" class="btn btn-danger" id="btnDelete" hidden>Delete</button>
+        <span class="form-foot-spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ info / share -->
+<div class="modal" id="infoModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card info-card" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <button class="icon-btn modal-x" data-close aria-label="Close">✕</button>
+    <div id="infoBody"></div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
