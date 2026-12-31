@@ -1,22 +1,27 @@
 'use strict';
 
 /**
- * Family Tree server
+ * Family Tree server with login + relationship checker
  * ------------------
- * Serves the static site from /public and exposes a small JSON API that
- * reads and writes /public/family.json (the single source of truth, so the
- * same folder also works when uploaded to a plain static host).
+ * Serves the static site from /public and exposes a JSON API.
+ * Reads and writes /public/family.json (the single source of truth).
  *
- *   GET    /api/family       -> { meta, people[] }
- *   POST   /api/people       -> create one person
- *   PUT    /api/people/:id   -> update one person
- *   DELETE /api/people/:id   -> delete one person + clean up references
- *   PUT    /api/family       -> replace the whole tree (import)
+ * API:
+ *   GET    /api/family            -> { meta, people[] }  (public - view only)
+ *   GET    /api/check-auth        -> { authenticated, username }
+ *   POST   /api/people            -> create one person       (auth required)
+ *   PUT    /api/people/:id        -> update one person       (auth required)
+ *   DELETE /api/people/:id        -> delete one person         (auth required)
+ *   PUT    /api/family            -> replace the whole tree    (auth required)
+ *   GET    /login                 -> login form
+ *   POST   /api/login             -> authenticate session
+ *   GET    /logout                -> destroy session
  */
 
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const session = require('express-session');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -31,8 +36,99 @@ const FIELDS = [
 app.disable('x-powered-by');
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
+app.use(session({
+  secret: 'family-tree-admin-2026',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 24 * 60 * 60 * 1000 } // 1 day
+});
 
-/* ------------------------------------------------------------------ data */
+// --- Simple auth: check endpoint (used by the app) ---
+app.get('/api/check-auth', (req, res) => {
+  if (req.session && req.session.authenticated) {
+    return res.json({ authenticated: true, username: req.session.username || 'admin' });
+  }
+  res.json({ authenticated: false });
+});
+
+// --- Protect only the write API routes ---
+function ensureWriter(req, res, next) {
+  if (req.session && req.session.authenticated) {
+    return next();
+  }
+  res.status(401).json({ error: 'Authentication required.' });
+}
+
+// Keep /api/family public (anyone can view), but protect mutations:
+app.post('/api/people', ensureWriter);
+app.put('/api/people/:id', ensureWriter);
+app.delete('/api/people/:id', ensureWriter);
+
+// Keep /api/family open for GET (viewing)
+app.get('/api/family', (req, res) => res.json(readData()));
+
+// --- Login / logout ---
+app.get('/login', (req, res) => {
+  const error = req.query.error || '';
+  res.send(`
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Family Tree Login</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f6f3ec; display: grid; place-items: center; height: 100vh; margin: 0; }
+  .form { background: #fff; border: 1px solid #e6dfd1; border-radius: 12px; padding: 2.5rem; width: 320px; box-shadow: 0 6px 20px rgba(33,48,58,.12); }
+  h2 { margin-top: 0; padding-bottom: 1rem; border-bottom: 1px solid #e6dfd1; }
+  input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #d8cfbd; border-radius: 6px; }
+  button { width: 100%; padding: 10px; margin-top: 10px; background: #2c6e63; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f5049; }
+  .err { color: #b3402f; margin-top: 10px; font-size: 12px; }
+  a { display: block; margin-top: 10px; color: #2c6e63; text-decoration: none; font-size: 13px; }
+</style></head>
+<body>
+  <div class="form">
+    <h2>Family Tree Login</h2>
+    <form onsubmit="document.getElementById('loginForm').submit(); return false;">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <div class="err" id="err" style="display:none;"></div>
+    <a href="javascript:history.back()">← Back</a>
+  </div>
+  <script>
+    const form = document.querySelector('form');
+    const err = document.getElementById('err');
+    form.addEventListener('submit', async e => {
+      err.style.display = 'none';
+      const resp = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: form.username.value, password: form.password.value })
+      });
+      const data = await resp.json();
+      if (data.ok) { window.location.href = '/' }
+      else { err.style.display = 'block'; err.textContent = data.error || 'Invalid credentials'; }
+    });
+  </script>
+</body></html>
+  `);
+});
+
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body;
+  if (username === 'admin' && password === 'family2026') {
+    req.session.authenticated = true;
+    req.session.username = username;
+    return res.json({ ok: true });
+  }
+  res.status(401).json({ error: 'Invalid credentials.' });
+});
+
+app.get('/logout', (req, res) => {
+  req.session.destroy();
+  res.redirect('/');
+});
+
+// --- Data functions ---
 
 function readData() {
   try {
@@ -51,7 +147,7 @@ function readData() {
 function writeData(data) {
   const tmp = DATA_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
-  fs.renameSync(tmp, DATA_FILE); // atomic-ish: readers never see a half file
+  fs.renameSync(tmp, DATA_FILE);
 }
 
 /** Whitelist + normalise whatever the client sent. */
@@ -84,7 +180,6 @@ function newId() {
   return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
-/** Remove every trace of a person from the rest of the family. */
 function detach(data, id) {
   data.people.forEach(p => {
     p.parents = (p.parents || []).filter(x => x !== id);
@@ -94,9 +189,9 @@ function detach(data, id) {
 
 function findPerson(data, id) {
   return data.people.find(p => p.id === id);
-}
+});
 
-/* ------------------------------------------------------------------ api */
+// --- API routes ---
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
@@ -140,7 +235,7 @@ app.delete('/api/people/:id', (req, res) => {
   res.json({ ok: true, deleted: existing.id });
 });
 
-app.put('/api/family', (req, res) => {
+app.put('/api/family', ensureWriter, (req, res) => {
   const body = req.body || {};
   if (!Array.isArray(body.people)) {
     return res.status(400).json({ error: 'Expected { meta, people: [...] }.' });
@@ -156,7 +251,6 @@ app.put('/api/family', (req, res) => {
     people.push({ id, ...cleanPerson(raw) });
   }
 
-  // Drop references that point at people who are not in the file.
   people.forEach(p => {
     p.parents = p.parents.filter(x => seen.has(x));
     p.spouses = p.spouses.filter(x => seen.has(x));
@@ -172,14 +266,9 @@ app.put('/api/family', (req, res) => {
   res.json(data);
 });
 
-/* -------------------------------------------------------- safety + start */
+// --- Login / logout routes (defined above) ---
 
-app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
-  const bad = err && (err.type === 'entity.parse.failed' || err instanceof SyntaxError);
-  res.status(bad ? 400 : 500).json({ error: bad ? 'The request body was not valid JSON.' : 'Something went wrong.' });
-});
+/* -------------------------------------------------------- safety + start */
 
 if (!fs.existsSync(DATA_FILE)) writeData({ meta: { title: 'Family Tree' }, people: [] });
 

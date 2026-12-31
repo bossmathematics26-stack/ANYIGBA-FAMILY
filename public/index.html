@@ -48,6 +48,17 @@
       </div>
     </div>
   </div>
+
+  <!-- Login/logout banner -->
+  <% if (session.authenticated) { %>
+  <div class="banner" style="background:#e6f0ee;border-color:#c0e0d1;color:#0f4c42">
+    <span>Logged in as <strong>${session.username}</strong> · <a href="/api/logout" style="text-decoration:underline">Log out</a></span>
+  </div>
+  <% } else { %>
+  <div class="banner" style="background:#e6f0ee;border-color:#c0e0d1;color:#0f4c42">
+    <a href="/login" style="text-decoration:underline">Log in</a> to add/edit people
+  </div>
+  <% } %>
 </header>
 
 <!-- ═══════════════════════════════════════════════ mode banner -->
